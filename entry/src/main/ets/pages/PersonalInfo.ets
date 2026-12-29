@@ -108,7 +108,12 @@ struct PersonalInfo {
       if (result && result.photoUris && result.photoUris.length > 0) {
         let uri = result.photoUris[0]
         let destPath = context.filesDir + '/avatar_' + Date.now() + '.jpg'
-        fileIo.copyFileSync(uri, destPath)
+        const source: fileIo.File = await fileIo.open(uri, fileIo.OpenMode.READ_ONLY)
+        try {
+          await fileIo.copyFile(source.fd, destPath)
+        } finally {
+          await fileIo.close(source)
+        }
         this.avatarPath = destPath
         this.avatarLoadError = false
         await sessionViewModel.saveAvatarPath(destPath)
